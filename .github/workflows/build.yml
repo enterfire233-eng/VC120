@@ -1,0 +1,25 @@
+name: Build VC120
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build dylib
+        run: |
+          xcrun --sdk iphoneos clang -arch arm64 -dynamiclib -fobjc-arc \
+            -miphoneos-version-min=16.0 \
+            -framework Foundation -framework UIKit -framework QuartzCore \
+            -install_name @rpath/VC120.dylib \
+            -o VC120.dylib Tweak.m
+          codesign -f -s - VC120.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VC120
+          path: VC120.dylib
